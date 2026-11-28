@@ -86,7 +86,10 @@ public class MagicV2RayModel extends AdBlockModel {
             Timber.e(e, "Cannot build geoadaway.dat.");
             throw new HostErrorException(MAGIC_V2RAY_FAIL);
         }
-        String overrides = MagicOverrides.buildWithDat(loadRedirected(), PreferenceHelper.getEnableIpv6(this.context));
+        boolean ipv6 = PreferenceHelper.getEnableIpv6(this.context);
+        String overrides = MagicOverrides.buildWithDat(loadRedirected(),
+                PreferenceHelper.getRedirectionIpv4(this.context),
+                ipv6 ? PreferenceHelper.getRedirectionIpv6(this.context) : null);
         // Which node?
         setState(R.string.status_magicv2ray_node);
         String uri = pickNode(info);

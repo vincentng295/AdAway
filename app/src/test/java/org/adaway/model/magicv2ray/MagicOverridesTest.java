@@ -56,6 +56,21 @@ public class MagicOverridesTest {
     }
 
     @Test
+    public void extEntry_usesRedirectionAddresses() {
+        String json = MagicOverrides.buildWithDat(null, "127.0.0.1", "::1");
+        assertTrue(json, json.contains("\"ext:geoadaway.dat:adblock\":[\"127.0.0.1\",\"::1\"]"));
+        assertTrue(json, json.contains("\"outboundTag\":\"block\""));
+    }
+
+    @Test
+    public void extEntry_ipv6DisabledOrInvalid() {
+        assertTrue(MagicOverrides.buildWithDat(null, "127.0.0.1", null)
+                .contains("\"ext:geoadaway.dat:adblock\":[\"127.0.0.1\"]"));
+        assertTrue(MagicOverrides.buildWithDat(null, "bad", "bad")
+                .contains("\"ext:geoadaway.dat:adblock\":[\"0.0.0.0\",\"::\"]"));
+    }
+
+    @Test
     public void nodePicker_followsTheUsersNode() {
         assertEquals("nodeid://abc", NodePicker.pick(true, "selected", "nodeid://abc"));
         assertEquals(NodePicker.FREEDOM, NodePicker.pick(false, "selected", "nodeid://abc"));

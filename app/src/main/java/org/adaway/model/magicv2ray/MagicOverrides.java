@@ -43,14 +43,25 @@ public final class MagicOverrides {
     static final String EXT = "ext:" + GeoSiteWriter.FILE_NAME + ":" + GeoSiteWriter.TAG;
 
     /**
-     * Level 3 variant: blocked hosts live in the custom {@code geoadaway.dat} (no count limit), referenced by a
-     * {@code block} routing rule and a hosts entry to {@code 0.0.0.0} (and {@code ::} with IPv6). The user's
-     * redirected hosts stay as plain entries.
+     * Level 3 variant: blocked hosts live in the custom {@code geoadaway.dat} (no count limit). The hosts entry is
+     * <pre>"ext:geoadaway.dat:adblock": [redirectionIpv4, redirectionIpv6]</pre>
+     * i.e. blocked hosts resolve to the user's redirection addresses (AdAway preferences, default 127.0.0.1 / ::1).
+     * A {@code block} routing rule on the same {@code ext:} also drops sniffed connections that skip the hosts
+     * (DoH, hard-coded IPs). The user's redirected hosts stay as plain entries.
+     *
+     * @param redirectionIpv4 IPv4 the blocked hosts resolve to ({@code 0.0.0.0} when invalid or empty)
+     * @param redirectionIpv6 IPv6 the blocked hosts resolve to, or {@code null} / empty when IPv6 is disabled
      */
-    public static String buildWithDat(Map<String, List<String>> redirected, boolean ipv6) {
+    public static String buildWithDat(Map<String, List<String>> redirected, String redirectionIpv4, String redirectionIpv6) {
         Map<String, List<String>> hosts = new java.util.LinkedHashMap<>();
         if (redirected != null) hosts.putAll(redirected);
-        hosts.put(EXT, ipv6 ? java.util.Arrays.asList("0.0.0.0", "::") : java.util.Collections.singletonList("0.0.0.0"));
+        List<String> ips = new java.util.ArrayList<>(2);
+        ips.add(redirectionIpv4 != null && IPV4.matcher(redirectionIpv4).matches() && isAddress(redirectionIpv4)
+                ? redirectionIpv4 : "0.0.0.0");
+        if (redirectionIpv6 != null && !redirectionIpv6.isEmpty()) {
+            ips.add(isAddress(redirectionIpv6) && redirectionIpv6.indexOf(':') >= 0 ? redirectionIpv6 : "::");
+        }
+        hosts.put(EXT, ips);
         String json = build(hosts);
         return json.substring(0, json.length() - 1)
                 + ",\"routing\":{\"mode\":\"prepend\",\"rules\":[{\"domain\":\"" + EXT
