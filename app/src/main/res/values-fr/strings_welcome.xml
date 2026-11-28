@@ -9,11 +9,6 @@
     <string name="welcome_method_header">Bienvenue dans AdAway !</string>
     <string name="welcome_method_summary">AdAway offre deux modes de blocage des publicités. Sélectionnez celui qui vous convient :</string>
 
-    <string name="welcome_root_method_logo">Logo de la racine</string>
-    <string name="welcome_root_method_title">Bloqueur de publicités\nfondé sur la racine</string>
-    <string name="welcome_root_method_text1">Plus rapide</string>
-    <string name="welcome_root_method_text2">Demande en énergie moins élevée</string>
-    <string name="welcome_root_method_text3">Exige un appareil débridé</string>
 
     <string name="welcome_vpn_method_logo">Logo du RPV/VPN</string>
     <string name="welcome_vpn_method_title">Bloqueur de publicités\nfondé sur un RPV/VPN</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Exécution en arrière-plan</string>
     <string name="welcome_vpn_method_text3">Compatibilité</string>
 
-    <string name="welcome_root_missing_title">Un Android débridé est exigé</string>
-    <string name="welcome_root_missile_description">Soit le fichier binaire su est introuvable, soit vous n’avez pas donné l’accès racine à AdAway.\n\nCela peut arriver quand votre appareil n’est pas débridé. Vous trouverez des renseignements sur comment débrider votre appareil sur wiki.lineageos.org ou sur d’autres sites Web dédiés à Android.</string>
 
     <string name="welcome_vpn_alwayson_title">Le RPV/VPN permanent est activé</string>
     <string name="welcome_vpn_alwayson_description">AdAway a détecté que le paramètre « RPV/VPN permanent » est activé pour un autre RPV/VPN.\n\nCela empêche AdAway de demander un accès RPV/VPN. Désactivez le paramètre « RPV/VPN permanent » (VPN permanent) pour le RPV/VPN en question et réessayez.</string>

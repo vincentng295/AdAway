@@ -12,7 +12,6 @@
     <string name="pref_update_configuration">自動更新</string>
     <!-- Ad block category -->
     <string name="pref_ad_block_category">広告ブロッキング</string>
-    <string name="pref_root_ad_blocker_configuration">Root based ad blocker</string>
     <string name="pref_vpn_ad_blocker_configuration">VPN based ad blocker</string>
     <string name="pref_enable_ipv6">IPv6 サポートの有効化</string>
     <string name="pref_backup_restore">ブロックルールのバックアップ/リストア</string>

@@ -13,9 +13,9 @@ public enum AdBlockMethod {
      */
     UNDEFINED(0),
     /**
-     * The system hosts file ad block method.
+     * The Magic V2Ray based ad block method (replaces the former root hosts file method, same stored code).
      */
-    ROOT(1),
+    MAGIC_V2RAY(1),
     /**
      * The VPN based ad block method.
      */

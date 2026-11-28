@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="pref_root_title">Bloqueador de anúncios baseado em acesso root</string>
     <!-- Hosts install category -->
     <string name="pref_hosts_installation">Instalar hosts</string>
     <string name="pref_root_open_hosts">Abrir ficheiro de hosts</string>

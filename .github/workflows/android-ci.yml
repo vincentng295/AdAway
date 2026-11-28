@@ -4,18 +4,19 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Read-only token by default, jobs ask for more when needed
+# Read-only token, the job only needs to read the repository
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Development build
+    name: Build and sign APK
     runs-on: ubuntu-latest
 
     steps:
@@ -28,51 +29,58 @@ jobs:
           java-version: 25
           cache: 'gradle'
 
-      - name: Restore SonarCloud packages cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
-
       - name: Run unit tests
         run: ./gradlew test --stacktrace
 
-      - name: Build with Gradle
+      # The secret MV2R_KEYSTORE_ENV holds the whole content of MV2R_KEYSTORE.env:
+      #   MV_KEY_PASSWORD=...
+      #   MV_KEYSTORE_PASSWORD=...
+      #   MV_KEY_ALIAS=...
+      #   MV_KEYSTORE_BASE64=...
+      # app/build.gradle reads MV2R_KEYSTORE.env first and signs the build with it.
+      - name: Prepare signing
+        id: keystore
+        env:
+          MV2R_KEYSTORE_ENV: ${{ secrets.MV2R_KEYSTORE_ENV }}
+        run: |
+          if [ -z "$MV2R_KEYSTORE_ENV" ]; then
+            echo "::warning::Secret MV2R_KEYSTORE_ENV is missing, the APK will be unsigned."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Write the secret to MV2R_KEYSTORE.env (CRLF stripped)
+          printf '%s\n' "$MV2R_KEYSTORE_ENV" | tr -d '\r' > MV2R_KEYSTORE.env
+
+          # Fail early if a key is missing, and mask the values in the logs
+          for key in MV_KEY_PASSWORD MV_KEYSTORE_PASSWORD MV_KEY_ALIAS MV_KEYSTORE_BASE64; do
+            value=$(grep -m1 "^${key}=" MV2R_KEYSTORE.env | cut -d= -f2-)
+            if [ -z "$value" ]; then
+              echo "::error::$key is missing in MV2R_KEYSTORE_ENV."
+              exit 1
+            fi
+            echo "::add-mask::$value"
+          done
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build release APK
         run: ./gradlew assembleRelease --stacktrace
 
-      # - name: Upload APK
-      #   uses: actions/upload-artifact@v3
-      #   with:
-      #     name: AdAway-dev
-      #     path: app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Verify APK signature
+        if: steps.keystore.outputs.signed == 'true'
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          for apk in app/build/outputs/apk/release/*.apk; do
+            "$APKSIGNER" verify --print-certs "$apk"
+          done
 
-      - name: Analyze project
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./gradlew -Dorg.gradle.jvmargs=-XX:MaxMetaspaceSize=512m sonar
+      - name: Remove signing files
+        if: always()
+        run: rm -f MV2R_KEYSTORE.env app/build/mv2r/release.keystore
 
-  # Separate job as the setup-java Gradle cache would disable the action cache
-  dependency-submission:
-    name: Dependency submission
-    runs-on: ubuntu-latest
-    permissions:
-      # Submit the dependency graph
-      contents: write
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: set up JDK 25
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          distribution: 'temurin'
-          java-version: 25
-
-      - name: Update dependency graph
-        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          # Only report the dependencies shipped with the application
-          dependency-graph-include-projects: ':app'
-          dependency-graph-include-configurations: 'releaseRuntimeClasspath'
+          name: AdAway-${{ steps.keystore.outputs.signed == 'true' && 'signed' || 'unsigned' }}-${{ github.run_number }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

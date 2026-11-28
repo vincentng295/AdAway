@@ -12,7 +12,6 @@
     <string name="pref_update_configuration">Actualizaciones automaticas</string>
     <!-- Ad block category -->
     <string name="pref_ad_block_category">Bloqueo de anuncios</string>
-    <string name="pref_root_ad_blocker_configuration">Bloqueador de anuncios basado en acceso raíz</string>
     <string name="pref_vpn_ad_blocker_configuration">Bloqueador de anuncios basado en VPN</string>
     <string name="pref_enable_ipv6">Habilitar compatibilidad con IPv6</string>
     <string name="pref_backup_restore">Crear copias de seguridad y restablecer reglas de bloqueo</string>

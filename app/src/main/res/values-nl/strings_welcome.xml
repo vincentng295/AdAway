@@ -9,11 +9,6 @@
     <string name="welcome_method_header">Welkom bij AdAway!</string>
     <string name="welcome_method_summary">AdAway biedt twee blokkeermethoden aan. Kies de gewenste methode:</string>
 
-    <string name="welcome_root_method_logo">Rootlogo</string>
-    <string name="welcome_root_method_title">Blokkering op basis van root</string>
-    <string name="welcome_root_method_text1">Sneller</string>
-    <string name="welcome_root_method_text2">Bespaart accu</string>
-    <string name="welcome_root_method_text3">Root vereist</string>
 
     <string name="welcome_vpn_method_logo">VPN-logo</string>
     <string name="welcome_vpn_method_title">Blokkering op basis van VPN</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Actief op de achtergrond</string>
     <string name="welcome_vpn_method_text3">Comptabiliteit</string>
 
-    <string name="welcome_root_missing_title">Geroote Android vereist</string>
-    <string name="welcome_root_missile_description">De su-binary is niet aangetroffen of u heeft AdAway geen roottoegang verleend.\n\nDit komt voor als uw apparaat niet geroot is. Informatie over het rooten van uw apparaat vindt u op wiki.lineageos.org of andere Android-websites.</string>
 
     <string name="welcome_vpn_alwayson_title">Altijd aan VPN ingeschakeld</string>
     <string name="welcome_vpn_alwayson_description">Adaway detecteerde dat een andere VPN de instelling \"altijd aan VPN ingeschaked\" actief is. .\n\nDit voorkomt Adaway om toegang te vragen tot VPN. Schakel a.u.b. \"altijd aan VPN ingeschaked\" uit op de bijbehorende VPN en probeer opnieuw.</string>

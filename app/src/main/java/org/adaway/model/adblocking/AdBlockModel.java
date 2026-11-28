@@ -7,7 +7,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import org.adaway.model.error.HostErrorException;
-import org.adaway.model.root.RootModel;
+import org.adaway.model.magicv2ray.MagicV2RayModel;
 import org.adaway.model.vpn.VpnModel;
 
 import java.util.List;
@@ -58,8 +58,8 @@ public abstract class AdBlockModel {
      */
     public static AdBlockModel build(Context context, AdBlockMethod method) {
         switch (method) {
-            case ROOT:
-                return new RootModel(context);
+            case MAGIC_V2RAY:
+                return new MagicV2RayModel(context);
             case VPN:
                 return new VpnModel(context);
             default:

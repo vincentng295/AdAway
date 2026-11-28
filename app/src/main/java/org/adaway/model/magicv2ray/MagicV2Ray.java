@@ -1,0 +1,508 @@
+package org.adaway.model.magicv2ray;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * THE WHOLE CLIENT SIDE of the Magic V2Ray external API (level 2), in one file. Copy this class into your own app.
+ * (Everything an AI assistant or another developer needs to call the API is described here.)
+ *
+ * <h2>What Magic V2Ray offers</h2>
+ * <pre>
+ *  WHAT                    HOW                                                     NEEDS UI?
+ *  ----------------------  ------------------------------------------------------  -----------------------
+ *  1. Connect              startActivity(action CONNECT, extras uri/name/exclude/   yes: the user confirms
+ *                          overrides)  or the deep link magicv2ray://connect?...
+ *  2. Disconnect           startActivity(action DISCONNECT) or magicv2ray://disconnect   no
+ *  3. Info                 ContentProvider call "getInfo"  (version, API level,     no
+ *                          supported actions / features, current state)
+ *  4. Am I connected?      ContentProvider call "getState"                          no
+ *  5. Tell me on change    broadcast  com.huskydg.magicv2ray.event.STATE_CHANGED    no
+ *                          (we listen with {@link #listen})
+ *  6. Which node is in     ContentProvider call "getActiveNode" (API level 2)       first time: the user
+ *     use?                 + startActivityForResult REQUEST_NODE_ACCESS             grants access
+ *  7. Special connect uris freedom://localhost, nodeid://&lt;id&gt;, chain://...  (API level 2)
+ * </pre>
+ *
+ * <h2>The rules you must know</h2>
+ * <ol>
+ *   <li><b>Android 11+ package visibility.</b> Your manifest needs
+ *       {@code <queries><package android:name="com.huskydg.magicv2ray"/></queries>}, or every call below
+ *       behaves as if Magic V2Ray were not installed.</li>
+ *   <li><b>A connect is only a request.</b> The user always confirms it. The server of an external session is
+ *       temporary: the user's own nodes and settings are never changed.</li>
+ *   <li><b>API level.</b> Info and state events exist from API level 1, nodes and the special uris from level 2
+ *       ({@link Info#apiLevel}). An older Magic V2Ray has no provider: {@link #info} then reports
+ *       {@code apiLevel == 0}. Test {@link Info#has(String)} for a feature, never the app's version number.</li>
+ *   <li><b>Never call {@link #info} / {@link #state} / {@link #activeNode} on the main thread.</b> In root mode
+ *       Magic V2Ray may have to ask the root service (up to a few seconds).</li>
+ *   <li><b>Events can arrive twice</b> (once as a normal broadcast, once addressed to your package). {@link #listen}
+ *       removes the duplicates for you; do the same if you write your own receiver (key: {@code seq + time}).</li>
+ *   <li><b>No event if Magic V2Ray itself is killed</b> (non-root mode: the VPN dies with it). If that matters,
+ *       also call {@link #state} now and then.</li>
+ *   <li>The data carries no server address and no settings, only the state. Nodes are readable only after the user
+ *       allowed this app; the default level ("anonymous") hands out {@code nodeid://<id>} instead of the real link.</li>
+ * </ol>
+ *
+ * <h2>Connect: two ways, same result</h2>
+ * <ul>
+ *   <li>explicit intent ({@link #connectByIntent}): Android tells Magic V2Ray which app asked, so the user may choose
+ *       "Always trust this app". That also makes Magic V2Ray send the state events straight to this app's package, and
+ *       it is the only way to use {@code nodeid://};</li>
+ *   <li>deep link (deep link (not used by AdAway)): works for websites too, but is always confirmed, the caller is unknown
+ *       and {@code nodeid://} is refused (so this client then sends no uri and the selected node is kept).</li>
+ * </ul>
+ * Both carry {@link MagicOverrides} as {@code overrides}: while connected, Hijack DNS is on and the Proxy DNS is
+ * {@code https://9.9.9.9/dns-query}. A request with overrides is always confirmed. The {@code uri} may be left out
+ * when overrides are given: the node the user selected is then used.
+ *
+ * <h2>Typical flow of an app (this example does exactly this)</h2>
+ * <pre>
+ *  1. new Thread(() -> info = MagicV2Ray.info(ctx)).start();      // installed? version? apiLevel &gt;= 2?
+ *  2. new Thread(() -> node = MagicV2Ray.activeNode(ctx)).start(); // status "permission_required"?
+ *       -&gt; MagicV2Ray.requestNodeAccess(activity, CODE), wait for onActivityResult, ask again
+ *  3. uri = NodePicker.pick(node.connected, node.source, node.uri)  // the node in use, else freedom://localhost
+ *  4. MagicV2Ray.connectByIntent(activity, uri, name);             // user confirms
+ *  5. receiver = MagicV2Ray.listen(context, event -&gt; { ... });    // event.connected == false -&gt; it ended
+ *  6. to stop yourself: MagicV2Ray.disconnect(activity)
+ *  7. MagicV2Ray.unlisten(context, receiver);
+ * </pre>
+ */
+public final class MagicV2Ray {
+
+    // ------------------------------------------------------------------ names of the API
+
+    /** Package of Magic V2Ray. */
+    static final String PKG = "com.huskydg.magicv2ray";
+
+    /** Activity action: ask for a connection. Extras: uri (String, optional with overrides), name (String), exclude (String[]), overrides (JSON String). */
+    static final String ACTION_CONNECT = "com.huskydg.magicv2ray.action.CONNECT";
+    /** Activity action: end the external session (no extras, no confirmation). */
+    static final String ACTION_DISCONNECT = "com.huskydg.magicv2ray.action.DISCONNECT";
+
+    /** Authority of the read-only provider that answers {@link #METHOD_INFO} and {@link #METHOD_STATE}. */
+    static final String AUTHORITY = "com.huskydg.magicv2ray.api";
+    private static final Uri PROVIDER = Uri.parse("content://" + AUTHORITY);
+    /** Observe this Uri with a ContentObserver to learn that the state changed (then call {@link #state}). */
+    static final Uri STATE_URI = Uri.parse("content://" + AUTHORITY + "/state");
+    /** provider.call(): version, API level, features and state. Bundle: json, versionName, versionCode, apiLevel, mode, connected, known. */
+    static final String METHOD_INFO = "getInfo";
+    /** provider.call(): only the state. Bundle: json, connected, known, mode. */
+    static final String METHOD_STATE = "getState";
+    /** provider.call() (API level 2): the node in use. Bundle: status, level, json, connected, source. Needs the user's permission. */
+    static final String METHOD_ACTIVE_NODE = "getActiveNode";
+    /** Activity action (API level 2): asks the user to let this app read nodes. Start it with startActivityForResult. */
+    static final String ACTION_REQUEST_NODE_ACCESS = "com.huskydg.magicv2ray.action.REQUEST_NODE_ACCESS";
+
+    /** Broadcast sent on every connect / disconnect, see {@link StateEvent}. */
+    static final String EVENT_STATE_CHANGED = "com.huskydg.magicv2ray.event.STATE_CHANGED";
+
+    /** Feature names found in {@code api.features} of the info JSON. */
+    static final String FEATURE_INFO = "info";
+    static final String FEATURE_STATE_EVENTS = "state_events";
+    static final String FEATURE_NODES = "nodes";
+    static final String FEATURE_NODE_ACCESS_REQUEST = "node_access_request";
+    static final String FEATURE_CONNECT_FREEDOM = "connect_freedom";
+    static final String FEATURE_CONNECT_NODEID = "connect_nodeid";
+    /** API level 3: custom .dat databases sent with the connect ({@code assets}). */
+    static final String FEATURE_CUSTOM_ASSETS = "custom_assets";
+
+    /** AdAway needs at least this API level (custom .dat databases). */
+    public static final int MIN_API_LEVEL = 3;
+    /** Where to install or update Magic V2Ray. */
+    public static final String UPDATE_URL = "https://magicv2ray.vercel.app";
+
+    private MagicV2Ray() {
+    }
+
+    /** Opens {@link #UPDATE_URL} in the browser. */
+    public static void openUpdatePage(Context c) {
+        try {
+            c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPDATE_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException ignored) {
+            // no browser
+        }
+    }
+
+    // ------------------------------------------------------------------ 3. info
+
+    /**
+     * What {@link #info} learned about the installed Magic V2Ray.
+     * <ul>
+     *   <li>{@code installed == false}: not installed (or hidden from us: see rule 1 above);</li>
+     *   <li>{@code installed && apiLevel == 0}: installed but older than API level 1 (no info, no events);</li>
+     *   <li>{@code apiLevel >= 1}: everything else is filled in.</li>
+     * </ul>
+     */
+    public static final class Info {
+        public boolean installed;
+        String versionName = "";
+        long versionCode;
+        /** 0 = too old for info / events. Grows when the API gets new things. */
+        int apiLevel;
+        /** "root" or "nonroot". */
+        String mode = "";
+        /** True while the proxy runs. Only meaningful when {@link #stateKnown}. */
+        boolean connected;
+        /** False in root mode when the state could not be read (no root granted, service not running). */
+        boolean stateKnown;
+        /** Is an external session (a connect from an app) active, and who started it. */
+        boolean sessionActive;
+        String sessionName = "";
+        String sessionCaller = "";
+        /** The complete answer, for anything not exposed as a field (api.actions, api.schemes, api.overrides ...). */
+        JSONObject raw = new JSONObject();
+
+        /** True if {@code api.features} of the answer lists {@code feature} (e.g. {@link #FEATURE_STATE_EVENTS}). */
+        boolean has(String feature) {
+            JSONObject api = raw.optJSONObject("api");
+            JSONArray f = api == null ? null : api.optJSONArray("features");
+            for (int i = 0; f != null && i < f.length(); i++) {
+                if (feature.equals(f.optString(i))) return true;
+            }
+            return false;
+        }
+
+        /** True if installed with API level {@link #MIN_API_LEVEL} or higher and the custom assets feature. */
+        public boolean isSupported() {
+            return installed && apiLevel >= MIN_API_LEVEL && has(FEATURE_CUSTOM_ASSETS);
+        }
+
+        /** One line for a status label, e.g. "Magic V2Ray v2.5-alpha (API 1, root) - connected". */
+        public String summary() {
+            if (!installed) return "Magic V2Ray is not installed";
+            if (apiLevel < 1) return "Magic V2Ray " + versionName + " (too old: no info / state events)";
+            return "Magic V2Ray " + versionName + " (API " + apiLevel + ", " + mode + ") - "
+                    + (!stateKnown ? "state unknown" : connected ? "connected" : "not connected")
+                    + (sessionActive ? ", session \"" + sessionName + "\"" : "");
+        }
+    }
+
+    /**
+     * Asks Magic V2Ray for its version, API level and current state ({@link #METHOD_INFO}).
+     * BLOCKS (see rule 4): call it from a background thread. Never returns null and never throws.
+     */
+    public static Info info(Context c) {
+        Info out = new Info();
+        try {
+            PackageInfo pi = c.getPackageManager().getPackageInfo(PKG, 0);
+            out.installed = true;
+            out.versionName = pi.versionName == null ? "" : pi.versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return out;
+        }
+        Bundle b = callProvider(c, METHOD_INFO);
+        if (b == null) return out;                      // installed, but it has no provider: older than API level 1
+        try {
+            JSONObject j = new JSONObject(b.getString("json", "{}"));
+            out.raw = j;
+            out.versionName = j.optString("versionName", out.versionName);
+            out.versionCode = j.optLong("versionCode");
+            out.apiLevel = j.optJSONObject("api") == null ? 0 : j.getJSONObject("api").optInt("level");
+            out.mode = j.optString("mode");
+            JSONObject st = j.optJSONObject("state");
+            if (st != null) {
+                out.connected = st.optBoolean("connected");
+                out.stateKnown = st.optBoolean("known");
+                JSONObject s = st.optJSONObject("session");
+                if (s != null) {
+                    out.sessionActive = s.optBoolean("active");
+                    out.sessionName = s.optString("name");
+                    out.sessionCaller = s.optString("caller");
+                }
+            }
+        } catch (Exception ignored) {
+            // an answer we cannot read: keep what we have
+        }
+        return out;
+    }
+
+    /**
+     * Cheap "is the proxy up right now?" ({@link #METHOD_STATE}). BLOCKS, background thread only.
+     * @return TRUE / FALSE, or null when Magic V2Ray cannot say (not installed, too old, state unknown)
+     */
+    static Boolean state(Context c) {
+        Bundle b = callProvider(c, METHOD_STATE);
+        if (b == null || !b.getBoolean("known")) return null;
+        return b.getBoolean("connected");
+    }
+
+    private static Bundle callProvider(Context c, String method) {
+        try {
+            return c.getContentResolver().call(PROVIDER, method, null, null);
+        } catch (RuntimeException e) {
+            // IllegalArgumentException: no such provider (old Magic V2Ray / not visible); SecurityException, DeadObject ...
+            return null;
+        }
+    }
+
+    // ------------------------------------------------------------------ 6. the node in use (API level 2)
+
+    /** What {@link #activeNode} learned. */
+    static final class ActiveNode {
+        /** "ok", "permission_required", "unknown_caller", "unavailable", or "unsupported" (Magic V2Ray older than level 2 / not installed). */
+        String status = "unsupported";
+        /** Only meaningful when {@code status == "ok"}. */
+        boolean connected;
+        /** "session" (an app set it for a while), "selected" (the user's own pick) or "direct" (the built-in no-proxy node). */
+        String source = "";
+        /** {@code nodeid://<id>} at the anonymous level, the real link at the full level, {@code freedom://localhost} for direct. */
+        String uri = "";
+        String name = "";
+
+        boolean ok() {
+            return "ok".equals(status);
+        }
+
+        boolean permissionRequired() {
+            return "permission_required".equals(status);
+        }
+    }
+
+    /**
+     * Asks which node Magic V2Ray is using ({@link #METHOD_ACTIVE_NODE}). BLOCKS: background thread only.
+     * Never returns null and never throws. When {@code status} is {@code permission_required}, call
+     * {@link #requestNodeAccess} from an Activity and ask again after it returned RESULT_OK.
+     */
+    static ActiveNode activeNode(Context c) {
+        ActiveNode out = new ActiveNode();
+        Bundle b = callProvider(c, METHOD_ACTIVE_NODE);
+        if (b == null) return out;                      // no provider / older than API level 2
+        String status = b.getString("status");
+        if (status == null) return out;                 // a level-1 provider answers an unknown method with null
+        out.status = status;
+        if (!out.ok()) return out;
+        try {
+            JSONObject j = new JSONObject(b.getString("json", "{}"));
+            out.connected = j.optBoolean("connected");
+            out.source = j.optString("source");
+            JSONObject n = j.optJSONObject("node");
+            if (n != null) {
+                out.uri = n.optString("uri");
+                out.name = n.optString("name");
+            }
+        } catch (Exception e) {
+            out.status = "unavailable";
+        }
+        return out;
+    }
+
+    /**
+     * Opens Magic V2Ray's permission dialog (anonymous info by default). It MUST be startActivityForResult: that is
+     * how Magic V2Ray learns who is asking. The result is RESULT_OK when granted; extras: granted, level, persistent.
+     * We ask for the anonymous level on purpose: {@code nodeid://<id>} is enough to connect, no credentials needed.
+     */
+    static boolean requestNodeAccess(Activity a, int requestCode) {
+        try {
+            a.startActivityForResult(new Intent(ACTION_REQUEST_NODE_ACCESS).setPackage(PKG), requestCode);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------------ 5. state events
+
+    /**
+     * One {@link #EVENT_STATE_CHANGED} broadcast. Read with {@link #parse(Intent)}.
+     * Extras on the wire: state, connected, reason, session, sessionName, caller, mode, time, seq.
+     */
+    static final class StateEvent {
+        /** true = the proxy is up, false = it went down (this is the "Magic V2Ray disconnected" signal). */
+        boolean connected;
+        /**
+         * Why: "started", "session_started" (up, a session is the cause), "session_ended" (the external session ended),
+         * "stopped" (stopped normally), "error" (engine failed / VPN permission revoked), "crashed". Treat unknown
+         * values like "stopped": new reasons may be added.
+         */
+        String reason = "";
+        /** An external session (a connect from an app) is involved in this change. */
+        boolean session;
+        /** Name of that session, as given in the {@code name} extra of the connect (or the app's label). */
+        String sessionName = "";
+        /** Package that started the session, "" when Magic V2Ray could not tell (deep link, old Android). */
+        String caller = "";
+        /** "root" or "nonroot". */
+        String mode = "";
+        /** System.currentTimeMillis() of Magic V2Ray when it happened. */
+        long time;
+        /** Counter, grows with every event of one Magic V2Ray process. With {@link #time} it identifies an event. */
+        long seq;
+
+        @Override
+        public String toString() {
+            return (connected ? "connected" : "disconnected") + " (" + reason + ")"
+                    + (session ? ", session \"" + sessionName + "\"" : "");
+        }
+    }
+
+    /** Receives events from {@link #listen}. Called on the main thread. */
+    interface Listener {
+        void onState(StateEvent event);
+    }
+
+    /** The event inside {@code i}, or null when {@code i} is not a state event. */
+    static StateEvent parse(Intent i) {
+        if (i == null || !EVENT_STATE_CHANGED.equals(i.getAction())) return null;
+        StateEvent e = new StateEvent();
+        e.connected = i.getBooleanExtra("connected", false);
+        e.reason = nz(i.getStringExtra("reason"));
+        e.session = i.getBooleanExtra("session", false);
+        e.sessionName = nz(i.getStringExtra("sessionName"));
+        e.caller = nz(i.getStringExtra("caller"));
+        e.mode = nz(i.getStringExtra("mode"));
+        e.time = i.getLongExtra("time", 0);
+        e.seq = i.getLongExtra("seq", 0);
+        return e;
+    }
+
+    private static String nz(String s) {
+        return s == null ? "" : s;
+    }
+
+    /**
+     * Starts listening for state events. Keep the returned receiver and give it to {@link #unlisten} when you stop
+     * caring (e.g. in the service's onDestroy). It lives as long as {@code c}: register it in an Activity's onStart / unregister in onStop, or in a Service for a longer time.
+     *
+     * <p>Duplicates (the same event as a normal broadcast and as one addressed to this package) are dropped.
+     * The listener runs on the main thread.
+     */
+    static BroadcastReceiver listen(Context c, final Listener listener) {
+        BroadcastReceiver r = new BroadcastReceiver() {
+            private long lastSeq = -1, lastTime = -1;
+
+            @Override
+            public void onReceive(Context ctx, Intent i) {
+                StateEvent e = parse(i);
+                if (e == null) return;
+                if (e.seq == lastSeq && e.time == lastTime) return;     // second copy of the same event
+                lastSeq = e.seq;
+                lastTime = e.time;
+                listener.onState(e);
+            }
+        };
+        IntentFilter f = new IntentFilter(EVENT_STATE_CHANGED);
+        // The sender is another app: the receiver must be exported (the flag exists from Android 13).
+        if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
+        else c.registerReceiver(r, f);
+        return r;
+    }
+
+    /** Stops {@link #listen}. Safe to call twice. */
+    static void unlisten(Context c, BroadcastReceiver r) {
+        if (r == null) return;
+        try {
+            c.unregisterReceiver(r);
+        } catch (IllegalArgumentException ignored) {
+            // already unregistered
+        }
+    }
+
+    // ------------------------------------------------------------------ 1. connect / 2. disconnect
+
+    /** True if Magic V2Ray is installed and new enough to know the connect API. Main thread is fine (no provider call). */
+    static boolean available(Context c) {
+        Intent i = new Intent(ACTION_CONNECT).setPackage(PKG);
+        return i.resolveActivity(c.getPackageManager()) != null;
+    }
+
+    /** Installed at all (needs the manifest {@code <queries>}). Main thread is fine. */
+    public static boolean isInstalled(Context c) {
+        try {
+            c.getPackageManager().getPackageInfo(PKG, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private static Intent connectIntent(String uri, String name, String overrides) {
+        Intent i = new Intent(ACTION_CONNECT).setPackage(PKG).putExtra("name", name)
+                .putExtra("overrides", overrides);       // intent / broadcast: the extra is the JSON text itself
+        if (uri != null) i.putExtra("uri", uri);
+        return i;
+    }
+
+    /**
+     * Connect with an explicit activity intent: Magic V2Ray shows a confirmation. Only this channel may carry
+     * {@code nodeid://}. Needs the app to be in the foreground (background activity starts are blocked by Android).
+     */
+    static boolean connectByIntent(Context c, String uri, String name, String overrides) {
+        return start(c, connectIntent(uri, name, overrides));
+    }
+
+    /** Same as above plus one custom {@code .dat} file (API level 3), granted read-only through a FileProvider uri. */
+    static boolean connectByIntent(Context c, String uri, String name, String overrides, String datName, android.net.Uri dat) {
+        return start(c, withAsset(connectIntent(uri, name, overrides), datName, dat));
+    }
+
+    /** Broadcast flavour of the above (the files are still read after the user taps the notification). */
+    static boolean connectByBroadcast(Context c, String uri, String name, String overrides, String datName, android.net.Uri dat) {
+        try {
+            c.sendBroadcast(withAsset(connectIntent(uri, name, overrides), datName, dat));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static Intent withAsset(Intent i, String datName, android.net.Uri dat) {
+        try {
+            String assets = new org.json.JSONArray()
+                    .put(new org.json.JSONObject().put("name", datName).put("uri", dat.toString())).toString();
+            i.putExtra("assets", assets);
+        } catch (org.json.JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        i.setClipData(android.content.ClipData.newRawUri("magic", dat));     // every uri must be in the ClipData
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return i;
+    }
+
+    /**
+     * Connect with a broadcast (works in the background; Magic V2Ray then shows a "tap to review" notification).
+     * {@code nodeid://} is refused on this channel, so the caller must not pass one.
+     */
+    static boolean connectByBroadcast(Context c, String uri, String name, String overrides) {
+        try {
+            c.sendBroadcast(connectIntent(uri, name, overrides));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Ends the external session (the user's own node and settings come back). */
+    static boolean disconnect(Context c, boolean foreground) {
+        Intent i = new Intent(ACTION_DISCONNECT).setPackage(PKG);
+        if (foreground) return start(c, i);
+        try {
+            c.sendBroadcast(i);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean start(Context c, Intent i) {
+        try {
+            if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
+}

@@ -9,11 +9,11 @@
     <string name="welcome_method_header">Welcome to AdAway!</string>
     <string name="welcome_method_summary">AdAway provides two ad blocking methods. Pick the one you like:</string>
 
-    <string name="welcome_root_method_logo">Root logo</string>
-    <string name="welcome_root_method_title">Root based\nad blocking</string>
-    <string name="welcome_root_method_text1">Faster</string>
-    <string name="welcome_root_method_text2">Battery friendly</string>
-    <string name="welcome_root_method_text3">Root required</string>
+    <string name="welcome_root_method_logo">Magic V2Ray logo</string>
+    <string name="welcome_root_method_title">Magic V2Ray\nad blocking</string>
+    <string name="welcome_root_method_text1">Uses your node</string>
+    <string name="welcome_root_method_text2">No root needed</string>
+    <string name="welcome_root_method_text3">Magic V2Ray required</string>
 
     <string name="welcome_vpn_method_logo">VPN logo</string>
     <string name="welcome_vpn_method_title">VPN based\nad blocking</string>
@@ -21,8 +21,10 @@
     <string name="welcome_vpn_method_text2">Run in background</string>
     <string name="welcome_vpn_method_text3">Compatibility</string>
 
-    <string name="welcome_root_missing_title">Rooted Android required</string>
-    <string name="welcome_root_missile_description">Either the su binary could not be found or you did not allow root permission for AdAway.\n\nThis can happen when your device is not rooted. You can find information about how to root your device on wiki.lineageos.org or other Android websites.</string>
+    <string name="welcome_root_missing_title">Magic V2Ray required</string>
+    <string name="welcome_root_missile_description">Magic V2Ray could not be found on this device.\n\nInstall Magic V2Ray (API level 3 or higher) from magicv2ray.vercel.app then try again.</string>
+    <string name="welcome_root_outdated_description">Your Magic V2Ray is too old: AdAway needs API level 3 or higher.\n\nUpdate it at magicv2ray.vercel.app then try again.</string>
+    <string name="welcome_root_download">Open magicv2ray.vercel.app</string>
 
     <string name="welcome_vpn_alwayson_title">Always-on VPN enabled</string>
     <string name="welcome_vpn_alwayson_description">AdAway detected that another VPN has the "Always-on VPN" setting active.\n\nThis prevents AdAway from requesting VPN access. Please disable "Always-on VPN" on the correspondent VPN and try again.</string>

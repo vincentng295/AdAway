@@ -9,11 +9,6 @@
     <string name="welcome_method_header">Tere tulemast AdAwaysse!</string>
     <string name="welcome_method_summary">AdAway pakub kahte reklaamiblokeerimise viisi. Vali endale meeldiv:</string>
 
-    <string name="welcome_root_method_logo">Juurkasutaja logo</string>
-    <string name="welcome_root_method_title">Juurkasutaja-põhine\nreklaamiblokeerimine</string>
-    <string name="welcome_root_method_text1">Kiirem</string>
-    <string name="welcome_root_method_text2">Akusõbralik</string>
-    <string name="welcome_root_method_text3">Juurkasutaja nõutud</string>
 
     <string name="welcome_vpn_method_logo">VPNi logo</string>
     <string name="welcome_vpn_method_title">VPNi-põhine\nreklaamiblokeerimine</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Töötab taustal</string>
     <string name="welcome_vpn_method_text3">Ühilduvus</string>
 
-    <string name="welcome_root_missing_title">Vajalik juurkasutaja toega Android</string>
-    <string name="welcome_root_missile_description">Täitmisfaili \"su\" ei leitud või sa ei lubanud AdAwayle juurkasutaja õigusi.\n\nSee võib juhtuda, kui su seade ei oma juurkasutaja õigusi. Oma seadme juurkasutaja õiguste avamise kohta saad rohkem lugeda wiki.lineageos.org või teistelt Androidi veebilehtedelt.</string>
 
     <string name="welcome_method_pro_logo">Eelis</string>
     <string name="welcome_method_con_logo">Puudus</string>

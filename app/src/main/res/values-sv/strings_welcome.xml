@@ -9,11 +9,6 @@
     <string name="welcome_method_header">Välkommen till AdAway!</string>
     <string name="welcome_method_summary">AdAway tillhandahåller två annonsblockeringsmetoder. Välj den du gillar:</string>
 
-    <string name="welcome_root_method_logo">Root-logo</string>
-    <string name="welcome_root_method_title">Root-baserad\nannonsblockering</string>
-    <string name="welcome_root_method_text1">Snabbare</string>
-    <string name="welcome_root_method_text2">Batterivänlig</string>
-    <string name="welcome_root_method_text3">Root krävs</string>
 
     <string name="welcome_vpn_method_logo">VPN-logo</string>
     <string name="welcome_vpn_method_title">VPN-baserad\nannonsblockering</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Kör i bakgrunden</string>
     <string name="welcome_vpn_method_text3">Kompatibilitet</string>
 
-    <string name="welcome_root_missing_title">Rootad Android krävs</string>
-    <string name="welcome_root_missile_description">Antingen så kunde binärfilen för su inte hittas eller så tillät du inte root-åtkomst för AdAway.\n\nDetta kan hända när din enhet inte är rootad. Du kan hitta mer information om hur du rootar din enhet på wiki.lineageos.org eller andra Android-webbplatser.</string>
 
     <string name="welcome_method_pro_logo">Pro</string>
     <string name="welcome_method_con_logo">Con</string>

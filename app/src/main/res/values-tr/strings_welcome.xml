@@ -9,11 +9,6 @@
     <string name="welcome_method_header">AdAway\'e hoş geldiniz!</string>
     <string name="welcome_method_summary">AdAway iki reklam engelleme yöntemi sunar. Beğendiğiniz birini seçin:</string>
 
-    <string name="welcome_root_method_logo">Kök erişimi logosu</string>
-    <string name="welcome_root_method_title">Kök erişimi tabanlı\nreklam engelleyici</string>
-    <string name="welcome_root_method_text1">Daha hızlı</string>
-    <string name="welcome_root_method_text2">Pil dostu</string>
-    <string name="welcome_root_method_text3">Kök erişimi gerekli</string>
 
     <string name="welcome_vpn_method_logo">VPN logosu</string>
     <string name="welcome_vpn_method_title">VPN tabanlı\nreklam engelleyici</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Arka planda çalıştır</string>
     <string name="welcome_vpn_method_text3">Uyumluluk</string>
 
-    <string name="welcome_root_missing_title">Kök erişimli Android gerekli</string>
-    <string name="welcome_root_missile_description">Su binary dosyası bulunamadı veya AdAway için kök erişimi izni sağlanmadı.\n\nEğer cihazınızda kök erişimi sağlanmadıysa bu yaşanabilir. Ayrıntılı bilgi ve cihazınızda nasıl kök erişimi sağlanacağını öğrenmek için wiki.lineageos.org veya diğer Android web sitelerini ziyaret edebilirsiniz.</string>
 
     <string name="welcome_method_pro_logo">Pro</string>
     <string name="welcome_method_con_logo">Con</string>

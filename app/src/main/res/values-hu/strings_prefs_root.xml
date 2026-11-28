@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pref_root_title">Root alapú hirdetésblokkolás</string>
     <!-- Hosts install category -->
     <string name="pref_hosts_installation">Hosts telepítése</string>
     <string name="pref_root_open_hosts">Hosts fájl megnyitása</string>

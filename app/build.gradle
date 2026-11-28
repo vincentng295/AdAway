@@ -2,10 +2,53 @@ plugins {
     id 'com.android.application'
 }
 
-boolean keyStoreDefined = project.hasProperty('signingStoreLocation') &&
+/*
+ * Signing configuration, by priority:
+ * 1. MV2R_KEYSTORE.env at the project root, with these keys:
+ *      MV_KEY_PASSWORD=
+ *      MV_KEYSTORE_PASSWORD=
+ *      MV_KEY_ALIAS=
+ *      MV_KEYSTORE_BASE64=
+ *    The keystore is decoded from MV_KEYSTORE_BASE64 into the build directory.
+ * 2. The signing* Gradle properties (see the comment in the android block).
+ */
+Map<String, String> mv2rEnv = [:]
+File mv2rEnvFile = rootProject.file('MV2R_KEYSTORE.env')
+if (mv2rEnvFile.isFile()) {
+    mv2rEnvFile.eachLine('UTF-8') { String rawLine ->
+        String line = rawLine.trim()
+        int separator = line.indexOf('=')
+        if (line.isEmpty() || line.startsWith('#') || separator <= 0) {
+            return
+        }
+        mv2rEnv[line.substring(0, separator).trim()] = line.substring(separator + 1).trim()
+    }
+}
+boolean mv2rKeyStoreDefined = ['MV_KEY_PASSWORD', 'MV_KEYSTORE_PASSWORD', 'MV_KEY_ALIAS', 'MV_KEYSTORE_BASE64']
+        .every { String key -> !(mv2rEnv[key] ?: '').isEmpty() }
+boolean propertiesKeyStoreDefined = project.hasProperty('signingStoreLocation') &&
         project.hasProperty('signingStorePassword') &&
         project.hasProperty('signingKeyAlias') &&
         project.hasProperty('signingKeyPassword')
+boolean keyStoreDefined = mv2rKeyStoreDefined || propertiesKeyStoreDefined
+
+File signingStoreFile = null
+String signingStorePass = null
+String signingAlias = null
+String signingAliasPass = null
+if (mv2rKeyStoreDefined) {
+    signingStoreFile = layout.buildDirectory.file('mv2r/release.keystore').get().asFile
+    signingStoreFile.parentFile.mkdirs()
+    signingStoreFile.bytes = Base64.getMimeDecoder().decode(mv2rEnv['MV_KEYSTORE_BASE64'])
+    signingStorePass = mv2rEnv['MV_KEYSTORE_PASSWORD']
+    signingAlias = mv2rEnv['MV_KEY_ALIAS']
+    signingAliasPass = mv2rEnv['MV_KEY_PASSWORD']
+} else if (propertiesKeyStoreDefined) {
+    signingStoreFile = file(signingStoreLocation)
+    signingStorePass = signingStorePassword
+    signingAlias = signingKeyAlias
+    signingAliasPass = signingKeyPassword
+}
 
 repositories {
     maven {
@@ -37,7 +80,8 @@ android {
     }
 
     /*
-     * To sign release build, create file gradle.properties in ~/.gradle/ with this content:
+     * To sign release build, either create MV2R_KEYSTORE.env at the project root (see top of file),
+     * or create file gradle.properties in ~/.gradle/ with this content:
      *
      * signingStoreLocation=/home/key.store
      * signingStorePassword=xxx
@@ -45,14 +89,16 @@ android {
      * signingKeyPassword=xxx
      */
     if (keyStoreDefined) {
-        println "Found signature properties in gradle.properties. Build will be signed."
+        println(mv2rKeyStoreDefined
+                ? "Found MV2R_KEYSTORE.env. Build will be signed."
+                : "Found signature properties in gradle.properties. Build will be signed.")
 
         signingConfigs {
             release {
-                storeFile file(signingStoreLocation)
-                storePassword signingStorePassword
-                keyAlias signingKeyAlias
-                keyPassword signingKeyPassword
+                storeFile signingStoreFile
+                storePassword signingStorePass
+                keyAlias signingAlias
+                keyPassword signingAliasPass
             }
         }
 
@@ -95,10 +141,6 @@ android {
 }
 
 dependencies {
-    // Native modules
-    implementation project(':tcpdump')
-    implementation project(':webserver')
-
     // AndroidX components
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.cardview:cardview:1.0.0'
@@ -131,9 +173,6 @@ dependencies {
         implementation('io.sentry:sentry-android-fragment')
         implementation('io.sentry:sentry-android-timber')
     }
-
-    // Root related
-    implementation libs.libsu
 
     // VPN related
     implementation libs.bundles.pcap4j

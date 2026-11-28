@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="pref_root_title">루팅 기반 광고 차단</string>
     <!-- Hosts install category -->
     <string name="pref_hosts_installation">호스트 설치</string>
     <string name="pref_root_open_hosts">호스트 파일 열기</string>

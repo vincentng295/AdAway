@@ -19,4 +19,10 @@
     <string name="error_enable_vpn_failed_details">Làm ơn kiểm tra cài đặt VPN thiết bị.</string>
     <string name="error_disable_vpn_failed_message">Không thể tắt chặn quảng cáo qua VPN. </string>
     <string name="error_disable_vpn_failed_details">Làm ơn kiểm tra cài đặt VPN thiết bị.</string>
+    <string name="error_magicv2ray_missing_message">Không có Magic V2Ray</string>
+    <string name="error_magicv2ray_missing_details">Hãy cài Magic V2Ray (API level 3 trở lên) tại magicv2ray.vercel.app rồi thử lại.</string>
+    <string name="error_magicv2ray_outdated_message">Magic V2Ray quá cũ</string>
+    <string name="error_magicv2ray_outdated_details">AdAway cần Magic V2Ray API level 3 trở lên. Hãy cập nhật tại magicv2ray.vercel.app rồi thử lại.</string>
+    <string name="error_magicv2ray_failed_message">Không thể kết nối Magic V2Ray</string>
+    <string name="error_magicv2ray_failed_details">Không gửi được yêu cầu tới Magic V2Ray. Hãy mở Magic V2Ray và thử lại.</string>
 </resources>

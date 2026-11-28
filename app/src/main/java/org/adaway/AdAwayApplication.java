@@ -8,6 +8,7 @@ import org.adaway.model.adblocking.AdBlockMethod;
 import org.adaway.model.adblocking.AdBlockModel;
 import org.adaway.model.source.SourceModel;
 import org.adaway.model.update.UpdateModel;
+import org.adaway.util.AppForeground;
 import org.adaway.util.log.ApplicationLog;
 
 /**
@@ -35,6 +36,7 @@ public class AdAwayApplication extends Application {
         super.onCreate();
         // Initialize logging
         ApplicationLog.init(this);
+        AppForeground.init(this);
         // Create notification channels
         NotificationHelper.createNotificationChannels(this);
         // Create models

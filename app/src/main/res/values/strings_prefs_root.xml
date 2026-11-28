@@ -34,4 +34,9 @@
     <string name="pref_webserver_state_running_not_installed">Running but certificate not installed</string>
     <string name="pref_webserver_state_running_and_installed">Running and certificate installed</string>
     <string name="pref_webserver_icon">Replace blank ad space by app icon</string>
+    <string name="pref_magicv2ray_title">Magic V2Ray based ad blocker</string>
+    <string name="pref_magicv2ray_category">Magic V2Ray</string>
+    <string name="pref_magicv2ray_info">Magic V2Ray status</string>
+    <string name="pref_magicv2ray_info_checking">Checking…</string>
+    <string name="pref_magicv2ray_update">AdAway needs Magic V2Ray API level 3 or higher. Tap to install or update it at %1$s</string>
 </resources>

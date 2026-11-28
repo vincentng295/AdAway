@@ -2,10 +2,9 @@ package org.adaway.ui.welcome;
 
 import static android.app.Activity.RESULT_OK;
 import static android.provider.Settings.ACTION_VPN_SETTINGS;
-import static org.adaway.model.adblocking.AdBlockMethod.ROOT;
+import static org.adaway.model.adblocking.AdBlockMethod.MAGIC_V2RAY;
 import static org.adaway.model.adblocking.AdBlockMethod.UNDEFINED;
 import static org.adaway.model.adblocking.AdBlockMethod.VPN;
-import static java.lang.Boolean.TRUE;
 
 import android.content.Context;
 import android.content.Intent;
@@ -24,11 +23,12 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.topjohnwu.superuser.Shell;
 
 import org.adaway.R;
 import org.adaway.databinding.WelcomeMethodLayoutBinding;
 import org.adaway.helper.PreferenceHelper;
+import org.adaway.model.magicv2ray.MagicV2Ray;
+import org.adaway.util.AppExecutors;
 import org.adaway.util.log.SentryLog;
 
 /**
@@ -57,7 +57,7 @@ public class WelcomeMethodFragment extends WelcomeFragment {
             }
         });
 
-        this.binding.rootCardView.setOnClickListener(this::checkRoot);
+        this.binding.rootCardView.setOnClickListener(this::checkMagicV2Ray);
         this.binding.vpnCardView.setOnClickListener(this::enableVpnService);
 
         this.cardColor = getResources().getColor(R.color.cardBackground, null);
@@ -65,18 +65,28 @@ public class WelcomeMethodFragment extends WelcomeFragment {
         return this.binding.getRoot();
     }
 
-    private void checkRoot(@Nullable View view) {
+    private void checkMagicV2Ray(@Nullable View view) {
         notifyVpnDisabled();
-        Shell.getShell();
-        if (TRUE.equals(Shell.isAppGrantedRoot())) {
-            notifyRootEnabled();
-        } else {
-            notifyRootDisabled(true);
-        }
+        Context appContext = requireContext().getApplicationContext();
+        AppExecutors executors = AppExecutors.getInstance();
+        // info() may block: ask from a background thread. API level 3 or higher is required.
+        executors.diskIO().execute(() -> {
+            MagicV2Ray.Info info = MagicV2Ray.info(appContext);
+            executors.mainThread().execute(() -> {
+                if (!isAdded()) return;
+                if (info.isSupported()) {
+                    notifyRootEnabled();
+                } else {
+                    notifyRootDisabled(info.installed
+                            ? R.string.welcome_root_outdated_description
+                            : R.string.welcome_root_missile_description);
+                }
+            });
+        });
     }
 
     private void enableVpnService(@Nullable View view) {
-        notifyRootDisabled(false);
+        notifyRootDisabled(0);
         Context context = getContext();
         if (context == null) {
             return;
@@ -91,23 +101,26 @@ public class WelcomeMethodFragment extends WelcomeFragment {
     }
 
     private void notifyRootEnabled() {
-        SentryLog.recordBreadcrumb("Enable root ad-blocking method");
-        PreferenceHelper.setAbBlockMethod(requireContext(), ROOT);
+        SentryLog.recordBreadcrumb("Enable Magic V2Ray ad-blocking method");
+        PreferenceHelper.setAbBlockMethod(requireContext(), MAGIC_V2RAY);
         this.binding.rootCardView.setCardBackgroundColor(this.cardEnabledColor);
         this.binding.vpnCardView.setCardBackgroundColor(this.cardColor);
         allowNext();
     }
 
-    private void notifyRootDisabled(boolean showDialog) {
+    /** @param dialogMessage the message of the dialog to show, or 0 for none */
+    private void notifyRootDisabled(@StringRes int dialogMessage) {
         PreferenceHelper.setAbBlockMethod(requireContext(), UNDEFINED);
         this.binding.rootCardView.setCardBackgroundColor(this.cardColor);
         this.binding.vpnCardView.setCardBackgroundColor(this.cardColor);
-        if (showDialog) {
+        if (dialogMessage != 0) {
             blockNext();
             new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.welcome_root_missing_title)
-                    .setMessage(R.string.welcome_root_missile_description)
+                    .setMessage(dialogMessage)
                     .setPositiveButton(R.string.button_close, null)
+                    .setNeutralButton(R.string.welcome_root_download,
+                            (dialog, which) -> MagicV2Ray.openUpdatePage(requireContext()))
                     .create()
                     .show();
         }

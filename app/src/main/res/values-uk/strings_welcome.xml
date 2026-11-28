@@ -9,11 +9,6 @@
     <string name="welcome_method_header">Вітаємо в AdAway!</string>
     <string name="welcome_method_summary">AdAway надає два способи блокування реклами. Виберіть один:</string>
 
-    <string name="welcome_root_method_logo">Логотип рут</string>
-    <string name="welcome_root_method_title">Блокування\nчерез рут</string>
-    <string name="welcome_root_method_text1">Швидший</string>
-    <string name="welcome_root_method_text2">Ощадливий до батареї</string>
-    <string name="welcome_root_method_text3">Потрібен рут</string>
 
     <string name="welcome_vpn_method_logo">Логотип VPN</string>
     <string name="welcome_vpn_method_title">Блокування\nчерез VPN</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Працює в фоні</string>
     <string name="welcome_vpn_method_text3">Сумісність</string>
 
-    <string name="welcome_root_missing_title">Необхідні права суперкористувача (root)</string>
-    <string name="welcome_root_missile_description">Неможливо знайти бінарний файл su, або ви не надали AdAway рут права.\n\nЦе може трапитися, якщо ваш пристрій не рутовано. Ви можете дізнатися, як поставити рут права на ваш пристрій на wiki.lineageos.org або інших сайтах про Android.</string>
 
     <string name="welcome_method_pro_logo">Переваги</string>
     <string name="welcome_method_con_logo">Недоліки</string>

@@ -12,7 +12,7 @@ import org.adaway.helper.PreferenceHelper;
 import org.adaway.model.adblocking.AdBlockMethod;
 import org.adaway.util.log.SentryLog;
 
-import static org.adaway.model.adblocking.AdBlockMethod.ROOT;
+import static org.adaway.model.adblocking.AdBlockMethod.MAGIC_V2RAY;
 import static org.adaway.model.adblocking.AdBlockMethod.VPN;
 import static org.adaway.ui.prefs.PrefsActivity.PREFERENCE_NOT_FOUND;
 import static org.adaway.util.Constants.PREFS_NAME;
@@ -62,7 +62,7 @@ public class PrefsMainFragment extends PreferenceFragmentCompat {
         Preference vpnPreference = findPreference(getString(R.string.pref_vpn_ad_block_method_key));
         assert vpnPreference != null : PREFERENCE_NOT_FOUND;
         AdBlockMethod adBlockMethod = PreferenceHelper.getAdBlockMethod(requireContext());
-        rootPreference.setEnabled(adBlockMethod == ROOT);
+        rootPreference.setEnabled(adBlockMethod == MAGIC_V2RAY);
         vpnPreference.setEnabled(adBlockMethod == VPN);
     }
 

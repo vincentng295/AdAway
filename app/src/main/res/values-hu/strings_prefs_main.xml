@@ -12,7 +12,6 @@
     <string name="pref_update_configuration">Automatikus frissítések</string>
     <!-- Ad block category -->
     <string name="pref_ad_block_category">Hirdetésblokkolás</string>
-    <string name="pref_root_ad_blocker_configuration">Root alapú hirdetésblokkolás</string>
     <string name="pref_vpn_ad_blocker_configuration">VPN alapú hirdetésblokkolás</string>
     <string name="pref_enable_ipv6">IPv6 engedélyezése</string>
     <string name="pref_backup_restore">Blokkszabályok mentése / visszaállítása</string>

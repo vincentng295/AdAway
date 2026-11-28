@@ -20,7 +20,11 @@ public enum HostError {
     REVERT_FAIL(R.string.error_revert_failed_message, R.string.error_revert_failed_details),
     // VPN model error
     ENABLE_VPN_FAIL(R.string.error_enable_vpn_failed_message, R.string.error_enable_vpn_failed_details),
-    DISABLE_VPN_FAIL(R.string.error_disable_vpn_failed_message, R.string.error_disable_vpn_failed_details);
+    DISABLE_VPN_FAIL(R.string.error_disable_vpn_failed_message, R.string.error_disable_vpn_failed_details),
+    // Magic V2Ray model errors
+    MAGIC_V2RAY_MISSING(R.string.error_magicv2ray_missing_message, R.string.error_magicv2ray_missing_details),
+    MAGIC_V2RAY_OUTDATED(R.string.error_magicv2ray_outdated_message, R.string.error_magicv2ray_outdated_details),
+    MAGIC_V2RAY_FAIL(R.string.error_magicv2ray_failed_message, R.string.error_magicv2ray_failed_details);
 
     @StringRes
     private final int messageKey;

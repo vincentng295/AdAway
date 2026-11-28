@@ -12,7 +12,6 @@
     <string name="pref_update_configuration">Tự động cập nhật</string>
     <!-- Ad block category -->
     <string name="pref_ad_block_category">Chặn quảng cáo</string>
-    <string name="pref_root_ad_blocker_configuration">Chặn quảng cáo sử dụng quyền root </string>
     <string name="pref_vpn_ad_blocker_configuration">Chặn quảng cáo sử dụng VPN</string>
     <string name="pref_enable_ipv6">Bật IPv6</string>
     <string name="pref_backup_restore">Sao lưu / khôi phục cài đặt</string>

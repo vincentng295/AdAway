@@ -255,4 +255,9 @@
     <string name="permission_send_command_label">Gửi lệnh đến AdAway</string>
     <string name="permission_send_command_description">Cho phép gửi các lệnh như bật hoặc tắt chặn quảng cáo toàn hệ thống đến AdAway</string>
 
+    <string name="status_magicv2ray_prepare">Đang đọc hosts</string>
+    <string name="status_magicv2ray_node">Đang chọn node</string>
+    <string name="status_magicv2ray_connect">Đang yêu cầu phiên từ Magic V2Ray</string>
+    <string name="status_magicv2ray_requested">Chờ bạn xác nhận trong Magic V2Ray</string>
+    <string name="status_magicv2ray_reverted">Đã kết thúc phiên Magic V2Ray</string>
 </resources>

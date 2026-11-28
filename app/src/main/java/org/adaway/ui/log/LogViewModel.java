@@ -14,7 +14,6 @@ import org.adaway.db.dao.HostEntryDao;
 import org.adaway.db.dao.HostListItemDao;
 import org.adaway.db.entity.HostListItem;
 import org.adaway.db.entity.ListType;
-import org.adaway.model.adblocking.AdBlockMethod;
 import org.adaway.model.adblocking.AdBlockModel;
 import org.adaway.util.AppExecutors;
 
@@ -49,7 +48,7 @@ public class LogViewModel extends AndroidViewModel {
     }
 
     public boolean areBlockedRequestsIgnored() {
-        return this.adBlockModel.getMethod() == AdBlockMethod.ROOT;
+        return false;
     }
 
     public LiveData<List<LogEntry>> getLogs() {

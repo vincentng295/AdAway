@@ -9,11 +9,6 @@
     <string name="welcome_method_header">AdAway에 오신 걸 환영합니다!</string>
     <string name="welcome_method_summary">AdAway는 두 가지 광고 차단을 제공하고 있습니다. 원하시는 기능을 선택해 주십시오:</string>
 
-    <string name="welcome_root_method_logo">Root logo</string>
-    <string name="welcome_root_method_title">루팅 기반\n광고 차단</string>
-    <string name="welcome_root_method_text1">빠름</string>
-    <string name="welcome_root_method_text2">저전력</string>
-    <string name="welcome_root_method_text3">루팅이 필요함</string>
 
     <string name="welcome_vpn_method_logo">VPN logo</string>
     <string name="welcome_vpn_method_title">VPN 기반\n광고 차단</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">백그라운드 실행</string>
     <string name="welcome_vpn_method_text3">호환성</string>
 
-    <string name="welcome_root_missing_title">루팅 필수</string>
-    <string name="welcome_root_missile_description">su 바이너리를 찾을 수 없거나 AdAway에 대한 루팅 권한을 허용하지 않은 경우.\n\n이 문제는 장치가 루팅되지 않은 경우에 발생할 수 있습니다. wiki.lineageos.org 또는 다른 안드로이드 웹 사이트에서 장치를 루팅하는 방법에 대한 정보를 찾을 수 있습니다.</string>
 
     <string name="welcome_method_pro_logo">Pro</string>
     <string name="welcome_method_con_logo">Con</string>

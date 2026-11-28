@@ -10,11 +10,6 @@
     <string name="welcome_method_summary">AdAway menyediakan dua metode pemblokiran iklan.
 Pilih salah satu yang kamu inginkan:</string>
 
-    <string name="welcome_root_method_logo">Logo root</string>
-    <string name="welcome_root_method_title">Pemblokiran iklan menggunakan root</string>
-    <string name="welcome_root_method_text1">Lebih cepat</string>
-    <string name="welcome_root_method_text2">Hemat baterai</string>
-    <string name="welcome_root_method_text3">Membutuhkan mode root</string>
 
     <string name="welcome_vpn_method_logo">logo VPN</string>
     <string name="welcome_vpn_method_title">Pemblokiran iklan menggunakan VPN</string>
@@ -22,8 +17,6 @@ Pilih salah satu yang kamu inginkan:</string>
     <string name="welcome_vpn_method_text2">Berjalan di latar belakang</string>
     <string name="welcome_vpn_method_text3">Kompatibilitas</string>
 
-    <string name="welcome_root_missing_title">Dibutuhkan perangkat Android yang sudah di-root</string>
-    <string name="welcome_root_missile_description">Binary su tidak ditemukan atau anda tidak memberikan izin root untuk AdAway.\n\nIni dapat terjadi ketika perangkat anda tidak memiliki akses root. Anda dapat menemukan informasi mengenai cara root perangkat anda di wiki.lineageos.org atau webiste Android lainnya.</string>
 
     <string name="welcome_method_pro_logo">Kelebihan</string>
     <string name="welcome_method_con_logo">Kekurangan</string>

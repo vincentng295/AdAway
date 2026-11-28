@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="pref_root_title">Blocco pubblicità basato su root</string>
     <!-- Hosts install category -->
     <string name="pref_hosts_installation">Installazione file hosts</string>
     <string name="pref_root_open_hosts">Apri file hosts</string>

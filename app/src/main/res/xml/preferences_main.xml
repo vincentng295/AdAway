@@ -19,8 +19,8 @@
 
     <PreferenceCategory app:title="@string/pref_ad_block_category">
         <Preference
-            app:fragment="org.adaway.ui.prefs.PrefsRootFragment"
-            app:icon="@drawable/ic_superuser_24dp"
+            app:fragment="org.adaway.ui.prefs.PrefsMagicV2RayFragment"
+            app:icon="@drawable/ic_magic_v2ray_24dp"
             app:key="@string/pref_root_ad_block_method_key"
             app:title="@string/pref_root_ad_blocker_configuration" />
         <Preference

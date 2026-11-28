@@ -259,4 +259,9 @@
     <string name="permission_send_command_label">Send commands to AdAway</string>
     <string name="permission_send_command_description">Allow to send commands to AdAway like enabling or disabling the system-wide ad-blocking</string>
 
+    <string name="status_magicv2ray_prepare">Reading hosts</string>
+    <string name="status_magicv2ray_node">Choosing the node</string>
+    <string name="status_magicv2ray_connect">Asking Magic V2Ray for a session</string>
+    <string name="status_magicv2ray_requested">Waiting for your confirmation in Magic V2Ray</string>
+    <string name="status_magicv2ray_reverted">Magic V2Ray session ended</string>
 </resources>

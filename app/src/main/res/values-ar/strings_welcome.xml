@@ -9,11 +9,6 @@
     <string name="welcome_method_header">مرحبًا بك في AdAway !</string>
     <string name="welcome_method_summary">AdAway يقدم لك طريقتين لمنع الإعلانات</string>
 
-    <string name="welcome_root_method_logo">أيقونة الرووت</string>
-    <string name="welcome_root_method_title">منع إعلانات يعتمد على الرووت</string>
-    <string name="welcome_root_method_text1">أسرع</string>
-    <string name="welcome_root_method_text2">صديق للبطارية</string>
-    <string name="welcome_root_method_text3">الرووت مطلوب</string>
 
     <string name="welcome_vpn_method_logo">أيقونة ال VPN</string>
     <string name="welcome_vpn_method_title">مانع إعلانات يعتمد على ال VPN</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">تشغيل في الخلفية</string>
     <string name="welcome_vpn_method_text3">توافق</string>
 
-    <string name="welcome_root_missing_title">مطلوب روت للهاتف</string>
-    <string name="welcome_root_missile_description">إما أن su binary لا يمكن العثور عليه أو أنك لم تسمح بإذن الجذر لـ AdAway. يمكن أن يحدث هذا عندما لا يكون جهازك بدون رووت. يمكنك العثور على معلومات حول كيفية عمل رووت لجهازك على wiki.lineageos.org أو مواقع Android الأخرى.</string>
 
     <string name="welcome_method_pro_logo">إحترافي</string>
     <string name="welcome_method_con_logo">عيوب</string>

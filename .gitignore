@@ -10,3 +10,6 @@ build
 # IntelliJ IDEA
 .idea
 *.iml
+
+# Signing secrets
+MV2R_KEYSTORE.env

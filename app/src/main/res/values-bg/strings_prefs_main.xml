@@ -12,7 +12,6 @@
     <string name="pref_update_configuration">Автоматично обновяване</string>
     <!-- Ad block category -->
     <string name="pref_ad_block_category">Блокиране на реклами</string>
-    <string name="pref_root_ad_blocker_configuration">Руут базиран блокер на реклами</string>
     <string name="pref_vpn_ad_blocker_configuration">VPN базиран блокер на реклами</string>
     <string name="pref_enable_ipv6">Включване на IPv6 поддръжка</string>
     <string name="pref_backup_restore">Резерено копие / възстановяване на правила</string>

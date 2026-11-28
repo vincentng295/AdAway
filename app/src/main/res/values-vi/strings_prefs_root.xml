@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pref_root_title">Chặn quảng cáo sử dụng quyền root </string>
     <!-- Hosts install category -->
     <string name="pref_hosts_installation">Cài đặt tập tin miền</string>
     <string name="pref_root_open_hosts">Mở tập tin miền</string>
@@ -34,4 +33,9 @@
     <string name="pref_webserver_state_running_not_installed">Hoạt động nhưng chứng chỉ chưa được cài đặt</string>
     <string name="pref_webserver_state_running_and_installed">Đang hoạt động và đã cài đặt chứng chỉ</string>
     <string name="pref_webserver_icon">Đổi chỗ quảng cáo bằng icon ứng dụng</string>
+    <string name="pref_magicv2ray_title">Chặn quảng cáo qua Magic V2Ray</string>
+    <string name="pref_magicv2ray_category">Magic V2Ray</string>
+    <string name="pref_magicv2ray_info">Trạng thái Magic V2Ray</string>
+    <string name="pref_magicv2ray_info_checking">Đang kiểm tra…</string>
+    <string name="pref_magicv2ray_update">AdAway cần Magic V2Ray API level 3 trở lên. Chạm để cài hoặc cập nhật tại %1$s</string>
 </resources>

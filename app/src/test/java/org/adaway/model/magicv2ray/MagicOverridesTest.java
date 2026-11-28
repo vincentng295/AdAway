@@ -1,0 +1,70 @@
+package org.adaway.model.magicv2ray;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class MagicOverridesTest {
+    private static final String TRAFFIC = "\"traffic\":{\"sniffing\":true,\"dnsViaProxy\":true,\"hijackDns\":true}";
+
+    @Test
+    public void withoutHosts_forcesTrafficOnly() {
+        assertEquals("{" + TRAFFIC + "}", MagicOverrides.build(null));
+        assertEquals("{" + TRAFFIC + "}", MagicOverrides.build(Collections.emptyMap()));
+    }
+
+    @Test
+    public void hosts_areMergedWithAllAddresses() {
+        Map<String, List<String>> hosts = new LinkedHashMap<>();
+        hosts.put("ads.example.com", Arrays.asList("127.0.0.1", "::1"));
+        hosts.put("track.example.org", Collections.singletonList("0.0.0.0"));
+        assertEquals("{" + TRAFFIC + ",\"hosts\":{\"mode\":\"merge\",\"entries\":{"
+                + "\"ads.example.com\":[\"127.0.0.1\",\"::1\"],\"track.example.org\":[\"0.0.0.0\"]}}}",
+                MagicOverrides.build(hosts));
+    }
+
+    @Test
+    public void invalidDomainsAndAddresses_areSkipped() {
+        Map<String, List<String>> hosts = new LinkedHashMap<>();
+        hosts.put("bad domain.com", Collections.singletonList("127.0.0.1"));
+        hosts.put("quote\".com", Collections.singletonList("127.0.0.1"));
+        hosts.put("noip.com", Collections.singletonList("999.1.1.1"));
+        hosts.put("ok.com", Arrays.asList("not-an-ip", "127.0.0.1"));
+        assertEquals("{" + TRAFFIC + ",\"hosts\":{\"mode\":\"merge\",\"entries\":{\"ok.com\":[\"127.0.0.1\"]}}}",
+                MagicOverrides.build(hosts));
+    }
+
+    @Test
+    public void tooManyHosts_keepsTheFirstOnes() {
+        Map<String, List<String>> hosts = new LinkedHashMap<>();
+        for (int i = 0; i < MagicOverrides.MAX_HOSTS + 50; i++) {
+            hosts.put("h" + i + ".com", Collections.singletonList("127.0.0.1"));
+        }
+        String json = MagicOverrides.build(hosts);
+        assertTrue(json.contains("\"h0.com\""));
+        assertTrue(json.contains("\"h" + (MagicOverrides.MAX_HOSTS - 1) + ".com\""));
+        assertFalse(json.contains("\"h" + MagicOverrides.MAX_HOSTS + ".com\""));
+    }
+
+    @Test
+    public void nodePicker_followsTheUsersNode() {
+        assertEquals("nodeid://abc", NodePicker.pick(true, "selected", "nodeid://abc"));
+        assertEquals(NodePicker.FREEDOM, NodePicker.pick(false, "selected", "nodeid://abc"));
+        assertEquals(NodePicker.FREEDOM, NodePicker.pick(true, "direct", "freedom://localhost"));
+        assertEquals(NodePicker.FREEDOM, NodePicker.pick(true, "session", "vless://hidden"));
+        assertNull(NodePicker.fallback(true, true, false));
+        assertEquals(NodePicker.FREEDOM, NodePicker.fallback(true, true, true));
+        assertEquals(NodePicker.FREEDOM, NodePicker.fallback(true, false, false));
+        assertTrue(NodePicker.isNodeId("chain://localhost/?hopList=nodeid%3A%2F%2Fx"));
+        assertFalse(NodePicker.usableWithoutActivity("nodeid://abc"));
+    }
+}

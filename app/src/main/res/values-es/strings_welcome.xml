@@ -9,11 +9,6 @@
     <string name="welcome_method_header">¡Bienvenido a AdAway!</string>
     <string name="welcome_method_summary">AdAway proporciona dos métodos de bloqueo de anuncios. Escoge el que te gusta:</string>
 
-    <string name="welcome_root_method_logo">Logo root</string>
-    <string name="welcome_root_method_title">Basado en root\nbloqueo de anuncios</string>
-    <string name="welcome_root_method_text1">Más rápido</string>
-    <string name="welcome_root_method_text2">Amigable para la batería</string>
-    <string name="welcome_root_method_text3">Root necesario</string>
 
     <string name="welcome_vpn_method_logo">Logo VPN</string>
     <string name="welcome_vpn_method_title">Basado en VPN\nbloqueo de anuncios</string>
@@ -21,8 +16,6 @@
     <string name="welcome_vpn_method_text2">Ejecutar en segundo plano</string>
     <string name="welcome_vpn_method_text3">Compatibilidad</string>
 
-    <string name="welcome_root_missing_title">Se requiere un Android rooteado</string>
-    <string name="welcome_root_missile_description">O bien no se pudo encontrar el binario o no permitió el permiso de root para AdAway.\n\nEsto puede suceder cuando tu dispositivo no está rooteado. Puedes encontrar información acerca de cómo hacer funcionar tu dispositivo en wiki.lineageos.org u otros sitios web de Android.</string>
 
     <string name="welcome_vpn_alwayson_title">VPN siempre activa habilitada</string>
     <string name="welcome_vpn_alwayson_description">AdAway detectó que otra VPN tiene la configuración \"VPN siempre activa\" habilitada.\n\nEsto impide que AdAway solicite acceso a la VPN. Por favor desactivar \"VPN siempre activa\" en la VPN correspondiente y volver a intentarlo.</string>

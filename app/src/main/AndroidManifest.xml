@@ -38,6 +38,10 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <queries>
+        <package android:name="com.huskydg.magicv2ray" />
+    </queries>
+
     <application
         android:name=".AdAwayApplication"
         android:allowBackup="true"
@@ -62,6 +66,11 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+        <activity
+            android:name=".model.magicv2ray.MagicV2RayAccessActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".ui.welcome.WelcomeActivity"
             android:exported="false"
@@ -176,6 +185,15 @@
             android:name="io.sentry.dsn"
             android:value="https://8dac17b798fb45e492278a678c5ab028@o209266.ingest.us.sentry.io/1331667" />
         <meta-data android:name="io.sentry.traces.user-interaction.enable" android:value="true" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.magicfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/magic_file_paths" />
+        </provider>
     </application>
 
 </manifest>

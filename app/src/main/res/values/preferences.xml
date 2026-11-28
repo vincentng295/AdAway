@@ -43,6 +43,7 @@
     <string name="pref_ad_block_method_key" translatable="false">adBlockMethod</string>
     <integer name="pref_ad_block_method_key_def">0</integer>
     <string name="pref_root_ad_block_method_key" translatable="false">rootAdBlockMethod</string>
+    <string name="pref_magicv2ray_info_key" translatable="false">magicV2RayInfo</string>
     <string name="pref_vpn_ad_block_method_key" translatable="false">vpnAdBlockMethod</string>
     <string name="pref_vpn_service_status_key" translatable="false">vpnPaused</string>
     <integer name="pref_vpn_service_status_def">0</integer>

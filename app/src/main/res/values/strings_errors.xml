@@ -19,4 +19,10 @@
     <string name="error_enable_vpn_failed_details">Please check your VPN settings to authorize the application VPN to start.</string>
     <string name="error_disable_vpn_failed_message">Failed to disable VPN ad blocking.</string>
     <string name="error_disable_vpn_failed_details">Please check your VPN settings to disable it manually.</string>
+    <string name="error_magicv2ray_missing_message">Magic V2Ray not available</string>
+    <string name="error_magicv2ray_missing_details">Install Magic V2Ray (API level 3 or higher) from magicv2ray.vercel.app and try again.</string>
+    <string name="error_magicv2ray_outdated_message">Magic V2Ray is too old</string>
+    <string name="error_magicv2ray_outdated_details">AdAway needs Magic V2Ray API level 3 or higher. Update it at magicv2ray.vercel.app and try again.</string>
+    <string name="error_magicv2ray_failed_message">Failed to reach Magic V2Ray</string>
+    <string name="error_magicv2ray_failed_details">Could not send the request to Magic V2Ray. Please open Magic V2Ray and try again.</string>
 </resources>

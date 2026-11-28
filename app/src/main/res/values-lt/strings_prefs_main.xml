@@ -12,7 +12,6 @@
     <string name="pref_update_configuration">Automatiniai naujinimai</string>
     <!-- Ad block category -->
     <string name="pref_ad_block_category">Reklamų blokavimas</string>
-    <string name="pref_root_ad_blocker_configuration">Root pagrįstas\nad blokavimas</string>
     <string name="pref_vpn_ad_blocker_configuration">VPN pagrįstas reklamų blokavimas</string>
     <string name="pref_enable_ipv6">Įjungti IPv6</string>
     <string name="pref_backup_restore">Padaryti atsarginę kopiją / atkurti blokavimo taisykles</string>
