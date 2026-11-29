@@ -78,18 +78,26 @@ public class MagicV2RayModel extends AdBlockModel {
             this.applied.postValue(false);
             throw new HostErrorException(MAGIC_V2RAY_OUTDATED);
         }
-        // Blocked hosts go into an on-device geoadaway.dat (no limit), redirected hosts are sent as plain hosts
-        android.net.Uri datUri;
+        boolean ipv6 = PreferenceHelper.getEnableIpv6(this.context);
+        String ipv4Redirection = PreferenceHelper.getRedirectionIpv4(this.context);
+        String ipv6Redirection = ipv6 ? PreferenceHelper.getRedirectionIpv6(this.context) : null;
+        boolean extHosts = info.supportsExtHosts();
+        android.net.Uri datUri = null;
+        android.net.Uri overridesFile = null;
+        String overrides = null;
         try {
-            datUri = buildDat();
+            if (extHosts) {
+                // Blocked hosts go into an on-device geoadaway.dat (no limit), hosts = "ext:geoadaway.dat:adblock"
+                datUri = buildDat();
+                overrides = MagicOverrides.buildWithDat(loadRedirected(), ipv4Redirection, ipv6Redirection);
+            } else {
+                // Magic V2Ray <= 219 knows no ext: host: every host is appended as a plain entry, sent as a file
+                overridesFile = buildOverridesFile(ipv4Redirection, ipv6Redirection);
+            }
         } catch (java.io.IOException e) {
-            Timber.e(e, "Cannot build geoadaway.dat.");
+            Timber.e(e, "Cannot build the files for Magic V2Ray.");
             throw new HostErrorException(MAGIC_V2RAY_FAIL);
         }
-        boolean ipv6 = PreferenceHelper.getEnableIpv6(this.context);
-        String overrides = MagicOverrides.buildWithDat(loadRedirected(),
-                PreferenceHelper.getRedirectionIpv4(this.context),
-                ipv6 ? PreferenceHelper.getRedirectionIpv6(this.context) : null);
         // Which node?
         setState(R.string.status_magicv2ray_node);
         String uri = pickNode(info);
@@ -99,13 +107,20 @@ public class MagicV2RayModel extends AdBlockModel {
         }
         // Connect (the user confirms in Magic V2Ray)
         setState(R.string.status_magicv2ray_connect);
-        boolean sent = foreground
-                ? MagicV2Ray.connectByIntent(this.context, uri, SESSION_NAME, overrides, GeoSiteWriter.FILE_NAME, datUri)
-                : MagicV2Ray.connectByBroadcast(this.context, uri, SESSION_NAME, overrides, GeoSiteWriter.FILE_NAME, datUri);
+        boolean sent;
+        if (extHosts) {
+            sent = foreground
+                    ? MagicV2Ray.connectByIntent(this.context, uri, SESSION_NAME, overrides, GeoSiteWriter.FILE_NAME, datUri)
+                    : MagicV2Ray.connectByBroadcast(this.context, uri, SESSION_NAME, overrides, GeoSiteWriter.FILE_NAME, datUri);
+        } else {
+            sent = MagicV2Ray.connectWithOverridesFile(this.context, foreground, uri, SESSION_NAME, overridesFile);
+        }
         if (!sent) {
             throw new HostErrorException(MAGIC_V2RAY_FAIL);
         }
-        Timber.i("Magic V2Ray session requested: node=%s, %d chars of overrides.", uri, overrides.length());
+        Timber.i("Magic V2Ray session requested: node=%s, %s.", uri,
+                extHosts ? "ext:" + GeoSiteWriter.FILE_NAME + " hosts" : "all hosts through overridesUri (versionCode "
+                        + info.versionCode + ")");
         setState(R.string.status_magicv2ray_requested);
     }
 
@@ -152,6 +167,25 @@ public class MagicV2RayModel extends AdBlockModel {
             }
         }
         return hosts;
+    }
+
+    /** Legacy (Magic V2Ray <= 219): cache/magic/overrides.json with every host as a plain entry, as a FileProvider uri. */
+    private android.net.Uri buildOverridesFile(String ipv4, String ipv6) throws java.io.IOException {
+        java.util.TreeSet<String> blocked = new java.util.TreeSet<>();
+        for (HostEntry entry : this.hostEntryDao.getAll()) {
+            if (entry.getType() != REDIRECTED) blocked.add(entry.getHost().toLowerCase(java.util.Locale.ROOT));
+        }
+        java.io.File dir = new java.io.File(this.context.getCacheDir(), "magic");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("mkdirs " + dir);
+        java.io.File file = new java.io.File(dir, "overrides.json");
+        int n;
+        try (java.io.Writer out = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
+                new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8), 1 << 16)) {
+            n = MagicOverrides.writeAllHosts(out, loadRedirected(), blocked, ipv4, ipv6);
+        }
+        Timber.i("overrides.json built: %d hosts, %d KB.", n, file.length() / 1024);
+        return androidx.core.content.FileProvider.getUriForFile(
+                this.context, this.context.getPackageName() + ".magicfiles", file);
     }
 
     /** Builds cache/magic/geoadaway.dat from the BLOCKED entries on every apply, returns its FileProvider uri. */

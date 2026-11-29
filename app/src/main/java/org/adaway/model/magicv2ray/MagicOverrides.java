@@ -68,6 +68,65 @@ public final class MagicOverrides {
                 + "\",\"outboundTag\":\"block\",\"remarks\":\"AdAway\"}]}}";
     }
 
+    /**
+     * Legacy variant for Magic V2Ray up to versionCode 219 (no {@code ext:} keys in hosts): EVERY host is written as a
+     * plain entry, the user's redirected hosts first, then each blocked host pointing at the redirection addresses.
+     * Meant for {@code overridesUri} (64 MB ceiling, no count limit): it is streamed, a big list is never held as one
+     * string.
+     *
+     * @param redirected      the user's own redirected hosts (domain -&gt; addresses)
+     * @param blocked         blocked hosts (a host also present in {@code redirected} keeps the redirection)
+     * @param redirectionIpv4 IPv4 the blocked hosts resolve to ({@code 0.0.0.0} when invalid or empty)
+     * @param redirectionIpv6 IPv6 the blocked hosts resolve to, or {@code null} / empty when IPv6 is disabled
+     * @return the number of host entries written
+     */
+    public static int writeAllHosts(java.io.Writer out, Map<String, List<String>> redirected,
+                                    java.util.Collection<String> blocked,
+                                    String redirectionIpv4, String redirectionIpv6) throws java.io.IOException {
+        String ips = blockedAddresses(redirectionIpv4, redirectionIpv6);
+        out.write("{" + TRAFFIC + ",\"hosts\":{\"mode\":\"merge\",\"entries\":{");
+        int count = 0;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (redirected != null) {
+            for (Map.Entry<String, List<String>> host : redirected.entrySet()) {
+                String domain = host.getKey();
+                if (domain == null || !DOMAIN.matcher(domain).matches() || host.getValue() == null) continue;
+                StringBuilder list = new StringBuilder();
+                int n = 0;
+                for (String ip : host.getValue()) {
+                    if (n >= MAX_IPS) break;
+                    if (!isAddress(ip)) continue;
+                    if (n++ > 0) list.append(',');
+                    list.append('"').append(ip).append('"');
+                }
+                if (n == 0 || !seen.add(domain)) continue;
+                if (count++ > 0) out.write(',');
+                out.write('"' + domain + "\":[" + list + ']');
+            }
+        }
+        if (blocked != null) {
+            for (String domain : blocked) {
+                if (domain == null || !DOMAIN.matcher(domain).matches() || !seen.add(domain)) continue;
+                if (count++ > 0) out.write(',');
+                out.write('"' + domain + "\":[" + ips + ']');
+            }
+        }
+        out.write("}}}");
+        return count;
+    }
+
+    /** {@code "v4"[,"v6"]} (JSON array body) the blocked hosts resolve to. */
+    private static String blockedAddresses(String redirectionIpv4, String redirectionIpv6) {
+        String v4 = redirectionIpv4 != null && IPV4.matcher(redirectionIpv4).matches() && isAddress(redirectionIpv4)
+                ? redirectionIpv4 : "0.0.0.0";
+        StringBuilder sb = new StringBuilder("\"").append(v4).append('"');
+        if (redirectionIpv6 != null && !redirectionIpv6.isEmpty()) {
+            sb.append(",\"").append(isAddress(redirectionIpv6) && redirectionIpv6.indexOf(':') >= 0
+                    ? redirectionIpv6 : "::").append('"');
+        }
+        return sb.toString();
+    }
+
     /** Overrides without any host entry. */
     public static String withoutHosts() {
         return "{" + TRAFFIC + "}";

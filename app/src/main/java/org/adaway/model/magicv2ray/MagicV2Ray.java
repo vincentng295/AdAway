@@ -121,6 +121,11 @@ public final class MagicV2Ray {
 
     /** AdAway needs at least this API level (custom .dat databases). */
     public static final int MIN_API_LEVEL = 3;
+    /**
+     * Magic V2Ray up to this versionCode drops {@code ext:} keys of the hosts override: every host has to be sent as a
+     * plain entry (through {@code overridesUri}). Newer versions accept {@code ext:geoadaway.dat:adblock}.
+     */
+    public static final long LEGACY_HOSTS_MAX_VERSION_CODE = 219;
     /** Where to install or update Magic V2Ray. */
     public static final String UPDATE_URL = "https://magicv2ray.vercel.app";
 
@@ -178,6 +183,11 @@ public final class MagicV2Ray {
         /** True if installed with API level {@link #MIN_API_LEVEL} or higher and the custom assets feature. */
         public boolean isSupported() {
             return installed && apiLevel >= MIN_API_LEVEL && has(FEATURE_CUSTOM_ASSETS);
+        }
+
+        /** True when hosts may be given as {@code ext:<file>.dat:<tag>} (versionCode above {@link #LEGACY_HOSTS_MAX_VERSION_CODE}). */
+        public boolean supportsExtHosts() {
+            return versionCode > LEGACY_HOSTS_MAX_VERSION_CODE;
         }
 
         /** One line for a status label, e.g. "Magic V2Ray v2.5-alpha (API 1, root) - connected". */
@@ -452,6 +462,25 @@ public final class MagicV2Ray {
     static boolean connectByBroadcast(Context c, String uri, String name, String overrides, String datName, android.net.Uri dat) {
         try {
             c.sendBroadcast(withAsset(connectIntent(uri, name, overrides), datName, dat));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Legacy connect (Magic V2Ray up to versionCode 219): the overrides travel in a file ({@code overridesUri}, no
+     * size problem for a big hosts list) and no custom .dat is sent.
+     */
+    static boolean connectWithOverridesFile(Context c, boolean foreground, String uri, String name, Uri overridesFile) {
+        Intent i = new Intent(ACTION_CONNECT).setPackage(PKG).putExtra("name", name)
+                .putExtra("overridesUri", overridesFile.toString());
+        if (uri != null) i.putExtra("uri", uri);
+        i.setClipData(android.content.ClipData.newRawUri("magic", overridesFile));
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (foreground) return start(c, i);
+        try {
+            c.sendBroadcast(i);
             return true;
         } catch (RuntimeException e) {
             return false;

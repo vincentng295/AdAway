@@ -71,6 +71,21 @@ public class MagicOverridesTest {
     }
 
     @Test
+    public void legacyFile_appendsEveryHostAsPlainEntry() throws Exception {
+        Map<String, List<String>> redirected = new LinkedHashMap<>();
+        redirected.put("my.example.com", Collections.singletonList("10.0.0.1"));
+        java.io.StringWriter out = new java.io.StringWriter();
+        int n = MagicOverrides.writeAllHosts(out, redirected,
+                Arrays.asList("ads.example.com", "my.example.com", "bad host"), "127.0.0.1", "::1");
+        String json = out.toString();
+        assertEquals(2, n);
+        assertTrue(json, json.contains("\"my.example.com\":[\"10.0.0.1\"]"));
+        assertTrue(json, json.contains("\"ads.example.com\":[\"127.0.0.1\",\"::1\"]"));
+        assertFalse(json, json.contains("ext:"));
+        assertFalse(json, json.contains("bad host"));
+    }
+
+    @Test
     public void nodePicker_followsTheUsersNode() {
         assertEquals("nodeid://abc", NodePicker.pick(true, "selected", "nodeid://abc"));
         assertEquals(NodePicker.FREEDOM, NodePicker.pick(false, "selected", "nodeid://abc"));
