@@ -9,6 +9,11 @@
     <string name="welcome_method_header">Chào mừng dến với AdAway!</string>
     <string name="welcome_method_summary">AdAway cung cấp hai phương pháp chặn quảng cáo. Hãy chọn phương pháp phù hợp với bạn:</string>
 
+    <string name="welcome_root_method_logo">Logo Magic V2Ray</string>
+    <string name="welcome_root_method_title">Magic V2Ray</string>
+    <string name="welcome_root_method_text1">Chặn tốt hơn</string>
+    <string name="welcome_root_method_text2">Không chạy nền</string>
+    <string name="welcome_root_method_text3">Cần Magic V2Ray</string>
 
     <string name="welcome_vpn_method_logo">Logo VPN</string>
     <string name="welcome_vpn_method_title">Chặn quảng cáo sử dụng VPN</string>
@@ -16,6 +21,11 @@
     <string name="welcome_vpn_method_text2">Chạy nền</string>
     <string name="welcome_vpn_method_text3">Tương thích</string>
 
+
+    <string name="welcome_root_missing_title">Cần Magic V2Ray</string>
+    <string name="welcome_root_missile_description">Không tìm thấy Magic V2Ray trên thiết bị này.\n\nHãy cài Magic V2Ray (API level 3 trở lên) từ magicv2ray.vercel.app rồi thử lại.</string>
+    <string name="welcome_root_outdated_description">Magic V2Ray của bạn quá cũ: AdAway cần API level 3 trở lên.\n\nHãy cập nhật tại magicv2ray.vercel.app rồi thử lại.</string>
+    <string name="welcome_root_download">Mở magicv2ray.vercel.app</string>
 
     <string name="welcome_method_pro_logo">Điểm cộng</string>
     <string name="welcome_method_con_logo">Điểm trừ</string>
