@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AdAway Magic V2Ray</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#7ee8be}a:hover{color:#bff5de}
+.btn{display:inline-block;padding:14px 26px;border-radius:12px;font-weight:700;text-decoration:none;min-height:20px}
+.btn-main{background:#34d399;color:#06140f}.btn-main:hover{background:#6ee7b7;color:#06140f}
+.btn-alt{border:1px solid #3a4670;color:#e8ecf8}.btn-alt:hover{background:#1a2342;color:#fff}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:1px solid #243058;font-size:15px;line-height:1.5}
+th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a9b3cc}
+td:first-child{color:#a9b3cc;font-weight:500;width:20%}
+td.us,th.us{background:#10263a;color:#e8fff5}
+</style>
+</helmet>
+<div style="background:#0b1020;color:#e8ecf8;font-family:'Plus Jakarta Sans',system-ui,sans-serif;min-height:100%">
+<div style="max-width:1120px;margin:0 auto;padding:0 24px">
+
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:28px 0">
+<div style="font-weight:800;font-size:20px;letter-spacing:-.01em">AdAway <span style="color:#34d399">× Magic V2Ray</span></div>
+<a class="btn btn-main" href="https://github.com/vincentng295/AdAway-MagicV2Ray/releases/latest/download/app-release.apk">Tải APK</a>
+</header>
+
+<section style="padding:72px 0 56px;display:flex;flex-direction:column;gap:24px;max-width:820px">
+<div style="color:#34d399;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">Chặn quảng cáo bằng Xray-core</div>
+<h1 style="margin:0;font-size:56px;line-height:1.08;letter-spacing:-.03em;font-weight:800">Chặn quảng cáo ngay trong lõi proxy của bạn.</h1>
+<p style="margin:0;font-size:19px;line-height:1.6;color:#a9b3cc">AdAway-MagicV2Ray nạp danh sách host thẳng vào Xray thông qua Magic V2Ray. Không cần thêm một VPN riêng, không cần app chạy nền. Với chế độ root của Magic V2Ray, chỉ còn xray-core chạy.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px">
+<a class="btn btn-main" href="https://github.com/vincentng295/AdAway-MagicV2Ray/releases/latest/download/app-release.apk">Tải AdAway-MagicV2Ray (APK)</a>
+<a class="btn btn-alt" href="https://magicv2ray.vercel.app">Lấy Magic V2Ray</a>
+</div>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#a9b3cc">Cần cài Magic V2Ray (API level 3 trở lên). AdAway chỉ yêu cầu một phiên tạm thời; ngắt kết nối là cấu hình của bạn trở lại như cũ.</p>
+</section>
+
+<section style="padding:24px 0 56px">
+<h2 style="margin:0 0 28px;font-size:32px;letter-spacing:-.02em">Ưu điểm</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px">
+<div style="background:#141b35;border:1px solid #243058;border-radius:16px;padding:24px"><h3 style="margin:0 0 10px;font-size:19px">Không chạy nền</h3><p style="margin:0;color:#a9b3cc;line-height:1.6">Ở chế độ root của Magic V2Ray, chỉ còn tiến trình xray-core: không có app hay VpnService phải chờ. Không có root vẫn dùng được.</p></div>
+<div style="background:#141b35;border:1px solid #243058;border-radius:16px;padding:24px"><h3 style="margin:0 0 10px;font-size:19px">Danh sách không giới hạn</h3><p style="margin:0;color:#a9b3cc;line-height:1.6">Host bị chặn được đóng gói thành <code>geoadaway.dat</code> và gọi bằng <code>ext:geoadaway.dat:adblock</code>, không vướng trần số host của override thường.</p></div>
+<div style="background:#141b35;border:1px solid #243058;border-radius:16px;padding:24px"><h3 style="margin:0 0 10px;font-size:19px">Chặn cả khi né DNS</h3><p style="margin:0;color:#a9b3cc;line-height:1.6">Ngoài hosts còn có rule block theo tên miền: khi Xray đọc được tên miền của kết nối, nó vẫn bị chặn dù app dùng DoH hay IP cứng.</p></div>
+<div style="background:#141b35;border:1px solid #243058;border-radius:16px;padding:24px"><h3 style="margin:0 0 10px;font-size:19px">Dùng chung node của bạn</h3><p style="margin:0;color:#a9b3cc;line-height:1.6">Chặn và proxy trong cùng một lõi Xray, không chiếm thêm VPN. Phiên là tạm thời, không ghi đè cài đặt của bạn.</p></div>
+</div>
+</section>
+
+<section style="padding:24px 0 56px">
+<h2 style="margin:0 0 28px;font-size:32px;letter-spacing:-.02em">So sánh các cách chặn</h2>
+<div style="overflow-x:auto;border:1px solid #243058;border-radius:16px;background:#141b35">
+<table>
+<thead><tr><th></th><th>DNS / VPN-based</th><th>Root-based (hosts)</th><th class="us">AdAway + Magic V2Ray</th></tr></thead>
+<tbody>
+<tr><td>Cách chặn</td><td>Trả lời giả cho truy vấn DNS</td><td>Ghi host vào file hosts hệ thống</td><td class="us">Xray hosts và rule block theo tên miền</td></tr>
+<tr><td>Cần root</td><td>Không</td><td>Có</td><td class="us">Không bắt buộc; root là tùy chọn</td></tr>
+<tr><td>Chạy nền</td><td>Có: VpnService của app luôn chạy</td><td>Không</td><td class="us">Không ở chế độ root (chỉ xray-core)</td></tr>
+<tr><td>Chiếm VPN của Android</td><td>Có: chỉ một VPN tại một thời điểm</td><td>Không</td><td class="us">Dùng chung với Magic V2Ray, không thêm</td></tr>
+<tr><td>App dùng DNS riêng / IP cứng</td><td>Không chặn được</td><td>Không chặn được</td><td class="us">Chặn được nếu Xray đọc được tên miền</td></tr>
+<tr><td>Chạy cùng proxy</td><td>Xung đột với app VPN khác</td><td>Dùng song song được</td><td class="us">Chặn và proxy trong một lõi Xray</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="padding:32px 0 80px;display:flex;flex-direction:column;align-items:flex-start;gap:18px">
+<h2 style="margin:0;font-size:32px;letter-spacing:-.02em">Thử ngay</h2>
+<p style="margin:0;color:#a9b3cc;line-height:1.6;max-width:640px">Cài Magic V2Ray trước, sau đó chọn Magic V2Ray làm phương pháp chặn trong AdAway.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<a class="btn btn-main" href="https://github.com/vincentng295/AdAway-MagicV2Ray/releases/latest/download/app-release.apk">Tải APK mới nhất</a>
+<a class="btn btn-alt" href="https://github.com/vincentng295/AdAway-MagicV2Ray">Mã nguồn trên GitHub</a>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1750}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
